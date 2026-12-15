@@ -30,6 +30,15 @@
 
 Download a build from [Releases](https://github.com/Starfallan/PiliNara/releases), or clone the repository and build it locally.
 
+### Third-Party Community Forks
+
+Official builds and maintenance for the following platforms are not provided in this repository. Users may refer to these independently maintained community repositories:
+
+- **HarmonyOS**: [dev4harmony/PiliNara](https://github.com/dev4harmony/PiliNara) — an independently maintained HarmonyOS port by [@dev4harmony](https://github.com/dev4harmony)
+- **Linux ARM64**: [Pili++](https://github.com/xiaquwan1001/PiliPlusPlus) — an independently maintained fork by [@xiaquwan1001](https://github.com/xiaquwan1001) targeting Linux ARM64 desktops/tablets
+
+> **Disclaimer**: The projects linked above are developed, built, and maintained independently by third parties and are not officially affiliated with or endorsed by this repository. This repository does not review their source code or release artifacts, provides no technical support for them, and assumes no responsibility or liability for their security, stability, availability, or maintenance. Use them at your own risk, and please direct any issues to the respective repositories.
+
 ## PiliWave additions
 
 - Optional Android-only experimental BTR-core MVP loopback proxy for online VOD, using ordered concurrent byte ranges. It is off by default, falls back once to the original source at the current position after a proxy open/read failure, and never handles live streams, local files, or offline downloads.
