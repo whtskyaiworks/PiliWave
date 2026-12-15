@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
+import 'package:PiliPlus/models/video/play/url.dart' show Volume;
 import 'package:PiliPlus/models_new/download/download_info.dart';
 import 'package:PiliPlus/models_new/sponsor_block/segment_item.dart';
 import 'package:PiliPlus/models_new/video/video_play_info/subtitle.dart';
@@ -54,6 +55,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
   SeasonInfo? seasonInfo;
   List<Subtitle>? subtitles;
   List<ViewPoint>? viewPoints;
+  Volume? volume;
 
   late String pageDirPath;
   late String entryDirPath;
@@ -100,7 +102,8 @@ class BiliDownloadEntryInfo with MultiSelectData {
   /// 文件夹），模型本身不认识文件夹与导出流程。
   Widget moreBtn(
     ColorScheme colorScheme, {
-    List<PopupMenuEntry<void>> Function(BuildContext context)? extraItemsBuilder,
+    List<PopupMenuEntry<void>> Function(BuildContext context)?
+    extraItemsBuilder,
   }) => SizedBox(
     width: 29,
     height: 29,
@@ -128,10 +131,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
                         epId: ep.episodeId,
                       );
                     } else {
-                      PageUtils.viewPgc(
-                        seasonId: seasonId,
-                        epId: ep.episodeId,
-                      );
+                      PageUtils.viewPgc(seasonId: seasonId, epId: ep.episodeId);
                     }
                     return;
                   }
@@ -149,19 +149,13 @@ class BiliDownloadEntryInfo with MultiSelectData {
               if (PlatformUtils.isDesktop)
                 CustomPopupMenuItem<void>(
                   height: 38,
-                  child: const Text(
-                    '打开本地文件夹',
-                    style: TextStyle(fontSize: 13),
-                  ),
+                  child: const Text('打开本地文件夹', style: TextStyle(fontSize: 13)),
                   onTap: () => PathUtils.openDir(entryDirPath),
                 )
               else
                 CustomPopupMenuItem<void>(
                   height: 38,
-                  child: const Text(
-                    '复制缓存路径',
-                    style: TextStyle(fontSize: 13),
-                  ),
+                  child: const Text('复制缓存路径', style: TextStyle(fontSize: 13)),
                   onTap: () => Utils.copyText(entryDirPath),
                 ),
               if (ownerId case final mid?)
@@ -214,6 +208,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
     this.seasonInfo,
     this.subtitles,
     this.viewPoints,
+    this.volume,
     this.status = DownloadStatus.wait,
   });
 
@@ -263,6 +258,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
         : null,
     subtitles: LocalSubtitle.fromCache(json['subtitles'], entryDirPath),
     viewPoints: ViewPoint.fromCache(json['view_points']),
+    volume: .fromCache(json['volume']),
     status: DownloadStatus.values.firstWhere(
       (status) => status.name == json['download_status'],
       orElse: () => DownloadStatus.wait,
@@ -302,6 +298,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
     'season_info': ?seasonInfo?.toJson(),
     'subtitles': ?subtitles?.map((e) => e.toJson()).toList(),
     'view_points': ?viewPoints?.map((e) => e.toJson()).toList(),
+    'volume': ?volume?.toJson(),
     'download_status': status.name,
   };
 
@@ -438,20 +435,12 @@ class SourceInfo {
   final int avId;
   final int cid;
 
-  SourceInfo({
-    required this.avId,
-    required this.cid,
-  });
+  SourceInfo({required this.avId, required this.cid});
 
-  factory SourceInfo.fromJson(Map<String, dynamic> json) => SourceInfo(
-    avId: json['av_id'] as int,
-    cid: json['cid'] as int,
-  );
+  factory SourceInfo.fromJson(Map<String, dynamic> json) =>
+      SourceInfo(avId: json['av_id'] as int, cid: json['cid'] as int);
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-    'av_id': avId,
-    'cid': cid,
-  };
+  Map<String, dynamic> toJson() => <String, dynamic>{'av_id': avId, 'cid': cid};
 }
 
 class EpInfo {
@@ -543,8 +532,7 @@ enum DownloadStatus {
   failPlayUrl('获取播放地址失败'),
   waitingForNetwork('等待 Wi-Fi/以太网'),
   pause('暂停中'),
-  wait('等待中'),
-  ;
+  wait('等待中');
 
   final String message;
   const DownloadStatus(this.message);

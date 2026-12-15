@@ -75,8 +75,7 @@ class DownloadService extends GetxService {
   List<BiliDownloadEntryInfo> get activeDownloads =>
       _scheduler.activeTasks.map((task) => task.entry).toList(growable: false);
   bool isActiveCid(int cid) => _scheduler.taskFor(cid) != null;
-  BiliDownloadEntryInfo? activeEntry(int cid) =>
-      _scheduler.taskFor(cid)?.entry;
+  BiliDownloadEntryInfo? activeEntry(int cid) => _scheduler.taskFor(cid)?.entry;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   DownloadNetwork _network = DownloadNetwork.unknown;
 
@@ -188,10 +187,13 @@ class DownloadService extends GetxService {
             if (entry.isCompleted) {
               result.add(entry);
             } else {
-              if (entry.status.isDownloading) entry.status = DownloadStatus.wait;
+              if (entry.status.isDownloading)
+                entry.status = DownloadStatus.wait;
               waitDownloadQueue.add(entry);
             }
-          } catch (_) {}
+          } catch (_) {
+            if (kDebugMode) rethrow;
+          }
         }
       }
     }
@@ -239,7 +241,6 @@ class DownloadService extends GetxService {
   }
 
   void downloadVideo({
-    required int index,
     required Part page,
     VideoDetailData? videoDetail,
     ugc.EpisodeItem? videoArc,
@@ -318,10 +319,7 @@ class DownloadService extends GetxService {
       return;
     }
     final currentTime = DateTime.now().millisecondsSinceEpoch;
-    final source = SourceInfo(
-      avId: episode.aid!,
-      cid: cid,
-    );
+    final source = SourceInfo(avId: episode.aid!, cid: cid);
     final ep = EpInfo(
       avId: source.avId,
       page: index,
@@ -446,7 +444,8 @@ class DownloadService extends GetxService {
     final started = _scheduler.fill(
       waitDownloadQueue,
       keyOf: (entry) => entry.cid,
-      canStart: (entry) => entry.status == DownloadStatus.wait ||
+      canStart: (entry) =>
+          entry.status == DownloadStatus.wait ||
           entry.status == DownloadStatus.waitingForNetwork,
       createTask: _ActiveDownloadTask.new,
     );
@@ -497,60 +496,57 @@ class DownloadService extends GetxService {
       return false;
     }
     return _danmakuLock.synchronized<bool>(() async {
-    final danmakuFile = File(
-      path.join(entry.entryDirPath, PathUtils.danmakuName),
-    );
-    if (isUpdate || !danmakuFile.existsSync()) {
-      try {
-        if (!isUpdate) {
-          if (task != null) _setTaskStatus(task, DownloadStatus.getDanmaku);
-        }
-        final seg = (entry.totalTimeMilli / DmUtils.segLength).ceil();
-        if (seg <= 0) {
-          throw StateError('Invalid danmaku segment count: $seg');
-        }
-
-        final danmaku = (await DmGrpc.dmSegMobile(
-          cid: cid,
-          segmentIndex: 1,
-        )).data;
-        for (var start = 2; start <= seg; start += _maxDanmakuConcurrency) {
-          final end = start + _maxDanmakuConcurrency - 1;
-          final responses = await Future.wait([
-            for (var index = start; index <= seg && index <= end; index++)
-              DmGrpc.dmSegMobile(cid: cid, segmentIndex: index),
-          ]);
-          for (final response in responses) {
-            danmaku.elems.addAll(response.data.elems);
+      final danmakuFile = File(
+        path.join(entry.entryDirPath, PathUtils.danmakuName),
+      );
+      if (isUpdate || !danmakuFile.existsSync()) {
+        try {
+          if (!isUpdate) {
+            if (task != null) _setTaskStatus(task, DownloadStatus.getDanmaku);
           }
-          responses.clear();
-        }
-        await danmakuFile.writeAsBytes(danmaku.writeToBuffer());
+          final seg = (entry.totalTimeMilli / DmUtils.segLength).ceil();
+          if (seg <= 0) {
+            throw StateError('Invalid danmaku segment count: $seg');
+          }
 
-        return true;
-      } catch (e) {
-        if (!isUpdate) {
-          if (task != null) _setTaskStatus(task, DownloadStatus.failDanmaku);
+          final danmaku = (await DmGrpc.dmSegMobile(
+            cid: cid,
+            segmentIndex: 1,
+          )).data;
+          for (var start = 2; start <= seg; start += _maxDanmakuConcurrency) {
+            final end = start + _maxDanmakuConcurrency - 1;
+            final responses = await Future.wait([
+              for (var index = start; index <= seg && index <= end; index++)
+                DmGrpc.dmSegMobile(cid: cid, segmentIndex: index),
+            ]);
+            for (final response in responses) {
+              danmaku.elems.addAll(response.data.elems);
+            }
+            responses.clear();
+          }
+          await danmakuFile.writeAsBytes(danmaku.writeToBuffer());
+
+          return true;
+        } catch (e) {
+          if (!isUpdate) {
+            if (task != null) _setTaskStatus(task, DownloadStatus.failDanmaku);
+          }
+          if (kDebugMode) SmartDialog.showToast(e.toString());
+          return false;
         }
-        if (kDebugMode) SmartDialog.showToast(e.toString());
-        return false;
       }
-    }
-    return true;
+      return true;
     });
   }
 
-  Future<bool> _downloadCover({
-    required BiliDownloadEntryInfo entry,
-  }) async {
+  Future<bool> _downloadCover({required BiliDownloadEntryInfo entry}) async {
     try {
       final filePath = path.join(entry.entryDirPath, PathUtils.coverName);
       if (File(filePath).existsSync()) {
         return true;
       }
-      final file = (await CacheManager.manager.getFileFromCache(
-        entry.cover,
-      ))?.file;
+      final file = (await CacheManager.manager.getFileFromCache(entry.cover))
+          ?.file;
       if (file != null) {
         await file.copy(filePath);
       } else {
@@ -648,13 +644,13 @@ class DownloadService extends GetxService {
   /// playback_meta.json，两者各自保留：这里只负责刷新 entry.segments。
   Future<bool> updateSegments(BiliDownloadEntryInfo entry) {
     if (entry.pageData != null) {
-      return _updateBlockSegments(entry);
+      return updateUgcSegments(entry);
     } else {
-      return _updatePgcSegments(entry);
+      return updatePgcSegmentsAndVolume(entry);
     }
   }
 
-  Future<bool> _updateBlockSegments(BiliDownloadEntryInfo entry) async {
+  Future<bool> updateUgcSegments(BiliDownloadEntryInfo entry) async {
     final res = await SponsorBlock.getSkipSegments(
       bvid: entry.bvid,
       cid: entry.pageData!.cid,
@@ -669,7 +665,7 @@ class DownloadService extends GetxService {
     return false;
   }
 
-  Future<bool> _updatePgcSegments(BiliDownloadEntryInfo entry) async {
+  Future<bool> updatePgcSegmentsAndVolume(BiliDownloadEntryInfo entry) async {
     final ep = entry.ep;
     if (ep == null) return false;
     final res = await VideoHttp.videoUrl(
@@ -684,11 +680,24 @@ class DownloadService extends GetxService {
         'pugv' => .pugv,
         _ => .pgc,
       },
+      voiceBalance: true,
     );
     if (res case Success(:final response)) {
+      bool needsUpdate = false;
+
       final clipInfoList = response.clipInfoList;
       if (clipInfoList != null && clipInfoList.isNotEmpty) {
         entry.segments = clipInfoList;
+        needsUpdate = true;
+      }
+
+      final volume = response.volume;
+      if (volume != null) {
+        entry.volume = volume;
+        needsUpdate = true;
+      }
+
+      if (needsUpdate) {
         await _updateBiliDownloadEntryJson(entry);
       }
       return true;
@@ -717,10 +726,7 @@ class DownloadService extends GetxService {
             response.subtitle?.subtitles ??
             (!Accounts.main.isLogin
                 ? DmGrpc.dmViewToSubtitle(
-                    (await DmGrpc.dmView(
-                      entry.avid,
-                      entry.cid,
-                    )).dataOrNull,
+                    (await DmGrpc.dmView(entry.avid, entry.cid)).dataOrNull,
                   )
                 : null);
 
@@ -736,7 +742,9 @@ class DownloadService extends GetxService {
           }
           if (available.isNotEmpty) {
             final ids = available.map((e) => e.id).toSet();
-            available.addAll(entry.subtitles?.where((e) => !ids.contains(e.id)) ?? []);
+            available.addAll(
+              entry.subtitles?.where((e) => !ids.contains(e.id)) ?? [],
+            );
             entry.subtitles = available..sort();
             needsUpdate = true;
           }
@@ -770,7 +778,9 @@ class DownloadService extends GetxService {
       if (bytes == null) return false;
       final file = File(sub.toPath(entry.entryDirPath));
       await file.parent.create(recursive: true);
-      temporary = File('${file.path}.${DateTime.now().microsecondsSinceEpoch}.tmp');
+      temporary = File(
+        '${file.path}.${DateTime.now().microsecondsSinceEpoch}.tmp',
+      );
       await temporary.writeAsBytes(bytes, flush: true);
       await temporary.rename(file.path);
       return true;
@@ -785,6 +795,82 @@ class DownloadService extends GetxService {
   bool _canContinue(_ActiveDownloadTask task) =>
       _scheduler.isCurrent(task.entry.cid, task) && _networkAllowed;
 
+  Future<bool> updateVolume(BiliDownloadEntryInfo entry) {
+    if (entry.pageData != null) {
+      return updateUgcVolume(entry);
+    } else {
+      return updatePgcSegmentsAndVolume(entry);
+    }
+  }
+
+  Future<bool> updateUgcVolume(BiliDownloadEntryInfo entry) async {
+    assert(entry.ep == null);
+    final res = await VideoHttp.videoUrl(
+      avid: entry.avid,
+      bvid: entry.bvid,
+      cid: entry.cid,
+      qn: entry.preferedVideoQuality,
+      tryLook: false,
+      videoType: .ugc,
+      voiceBalance: true,
+    );
+    if (res case Success(:final response)) {
+      final volume = response.volume;
+      if (volume != null) {
+        entry.volume = volume;
+        await _updateBiliDownloadEntryJson(entry);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  Future<bool> updateSeasonInfo(
+    BiliDownloadEntryInfo entry, {
+    bool refresh = false,
+  }) {
+    if (entry.pageData != null) {
+      return updateUgcSeasonInfo(entry, refresh: refresh);
+    } else {
+      return Future.syncValue(true);
+    }
+  }
+
+  void refreshIfUpdated(bool isSuccess) {
+    if (isSuccess) flagNotifier.refresh();
+  }
+
+  Future<bool> updateUgcSeasonInfo(
+    BiliDownloadEntryInfo entry, {
+    bool refresh = false,
+  }) async {
+    assert(entry.ep == null);
+    try {
+      final bvid = entry.bvid;
+      final res = await VideoHttp.videoIntro(bvid: bvid);
+      if (res case Success(:final response)) {
+        if (response.hasSeason) {
+          int indexInSeason = 0;
+          for (final section in response.ugcSeason!.sections!) {
+            for (final episode in section.episodes!) {
+              if (episode.bvid == bvid) {
+                entry.seasonInfo = response.seasonInfo(indexInSeason);
+                await _updateBiliDownloadEntryJson(entry);
+                if (refresh) flagNotifier.refresh();
+                return true;
+              }
+              indexInSeason++;
+            }
+          }
+        }
+        return true;
+      }
+    } catch (_) {
+      if (kDebugMode) rethrow;
+    }
+    return false;
+  }
+
   Future<void> _startDownload(_ActiveDownloadTask task) async {
     final entry = task.entry;
     try {
@@ -798,7 +884,7 @@ class DownloadService extends GetxService {
 
       // ugc segments
       if (entry.pageData != null && Pref.enableSponsorBlock) {
-        _updateBlockSegments(entry);
+        updateUgcSegments(entry);
       }
 
       _setTaskStatus(task, DownloadStatus.getPlayUrl);
@@ -807,7 +893,9 @@ class DownloadService extends GetxService {
       // 本 fork 改为经 DownloadVideoUrlResult 同时取回（供 playback_meta 使用），
       // 因此首次拿到片段时需要自己落盘一次 entry.json
       final noSegmentBefore = entry.segments == null;
+      final noVolumeBefore = entry.volume == null;
 
+      final qaBefore = entry.preferedVideoQuality;
       final downloadResult = await DownloadHttp.getVideoUrl(
         entry: entry,
         ep: entry.ep,
@@ -816,9 +904,11 @@ class DownloadService extends GetxService {
       );
       final mediaFileInfo = downloadResult.mediaFileInfo;
       if (!_canContinue(task)) return;
+      if (qaBefore != entry.preferedVideoQuality) waitDownloadQueue.refresh();
 
-      // pgc segments
-      if (noSegmentBefore && entry.segments != null) {
+      // pgc segments, volume
+      if ((noSegmentBefore && entry.segments != null) ||
+          (noVolumeBefore && entry.volume != null)) {
         await _updateBiliDownloadEntryJson(entry);
       }
 
@@ -841,7 +931,6 @@ class DownloadService extends GetxService {
       if (!_canContinue(task)) {
         return;
       }
-
 
       switch (mediaFileInfo) {
         case Type1 mediaFileInfo:
@@ -886,12 +975,12 @@ class DownloadService extends GetxService {
         default:
           break;
       }
-    } catch (e) {
+    } catch (e, s) {
       if (_canContinue(task)) {
         await _failTaskAndContinue(task, DownloadStatus.failPlayUrl);
       }
       if (kDebugMode) {
-        debugPrint('get download url error: $e');
+        debugPrint('get download url error: $e\n\n$s');
       }
     }
   }
@@ -1045,7 +1134,8 @@ class DownloadService extends GetxService {
   bool nextDownload({int? skipCid}) {
     if (!_networkAllowed) return false;
     final hasRunnable = waitDownloadQueue.any(
-      (entry) => entry.cid != skipCid &&
+      (entry) =>
+          entry.cid != skipCid &&
           (entry.status == DownloadStatus.wait ||
               entry.status == DownloadStatus.waitingForNetwork),
     );
@@ -1099,11 +1189,7 @@ class DownloadService extends GetxService {
         .where((entry) => entry.pageDirPath == pageDirPath)
         .toList(growable: false);
     for (final entry in active) {
-      await cancelDownload(
-        entry: entry,
-        isDelete: true,
-        downloadNext: false,
-      );
+      await cancelDownload(entry: entry, isDelete: true, downloadNext: false);
     }
     waitDownloadQueue.removeWhere((entry) => entry.pageDirPath == pageDirPath);
     await Directory(pageDirPath).tryDel(recursive: true);
@@ -1123,8 +1209,7 @@ class DownloadService extends GetxService {
     if (target == null) return;
     final task = await _downloadLock.synchronized(() async {
       final current = _scheduler.taskFor(target.cid);
-      if (current == null ||
-          !_scheduler.remove(target.cid, task: current)) {
+      if (current == null || !_scheduler.remove(target.cid, task: current)) {
         return null;
       }
       _syncPrimary();
@@ -1211,10 +1296,7 @@ class DownloadService extends GetxService {
     return size;
   }
 
-  static Future<bool> _dirHasDifference(
-    Directory src,
-    Directory dest,
-  ) async {
+  static Future<bool> _dirHasDifference(Directory src, Directory dest) async {
     await for (final entity in src.list(recursive: true)) {
       if (entity is! File) continue;
       final relPath = path.relative(entity.path, from: src.path);
