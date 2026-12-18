@@ -1,9 +1,7 @@
 abstract final class Constants {
-  static const appName = 'PiliNara';
-  static const androidAppName = 'PiliWave';
+  static const appName = 'PiliWave';
   static const sourceCodeUrl = 'https://github.com/whtskyaiworks/PiliWave';
   static const upstreamCodeUrl = 'https://github.com/Starfallan/PiliNara';
-    
 
   // 27eb53fc9058f8c3  移动端 Android
   // 4409e2ce8ffd12b8  HD版

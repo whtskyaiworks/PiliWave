@@ -5,7 +5,7 @@
 
 
 <div align="center">
-    <h1>PiliNara</h1>
+    <h1>PiliWave</h1>
 <div align="center">
 
 </div>
@@ -24,7 +24,7 @@
 <br/>
 
 ## 项目说明
-- 本项目PiliNara是基于[PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)进行修改的,做了一些自用的改动.
+- 本项目 PiliWave 延续自 [Starfallan/PiliNara](https://github.com/Starfallan/PiliNara)，基于 [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus) 进行修改，做了一些自用的改动。
 - 本仓库保留了PiliPlus的所有功能,并在此基础上进行了部分自用的优化和调整.支持导入PiliPlus的设置和数据，也应该支持了导出设置和数据到PiliPlus.
 - 本项目会定期同步PiliPlus的更新,并在此基础上进行修改和优化.
 - 本项目仅供个人学习和测试使用；仓库 Actions 可按需构建 Android、未签名 iOS、macOS、Linux 与 Windows 产物。
@@ -38,7 +38,7 @@
 - Android 离线缓存使用 `dataSync` 前台服务，旨在帮助当前 Flutter/Dio 下载在普通后台或息屏时继续运行，并显示低优先级进度通知；实际效果仍受厂商电池管理策略影响，不作持续运行保证。它不是系统托管的下载任务，强制停止、进程被终止或重启仍会中断当前传输；重新打开应用后由持久化队列恢复。Android 15+ 的 `dataSync` 前台服务还有每 24 小时合计 6 小时的[官方时限](https://developer.android.com/develop/background-work/services/fgs/timeout)。若需要进程死亡后继续或超长传输，后续应另行设计原生 [UIDT/JobService](https://developer.android.com/develop/background-work/background-tasks/uidt) 或迁移下载器。iOS 后台下载需要 background URLSession，本功能不提供也不宣称支持。
 - BTR 的本地代理架构参考 GPL-3.0 的 `nishuodedui1145-del/PiliPlus@btr`（提交 `e133cd90`），多 Range 思路源自 MIT 许可的 Bilibili-thread-ripper；PiliWave 的精简 Dart 实现位于 `lib/services/btr_proxy/`。它并非参考分支的完整移植，目前没有 CDN 池/竞速、动态并发、SIDX 规划或重附着逻辑。本项目继续使用 GPL-3.0，并保留 PiliNara、PiliPlus 与原始项目署名。
 
-当前 Android/iOS 标识仍为 `com.example.pilinara`，尚未注册或确认新的 PiliWave 标识。GitHub Actions 未配置签名密钥时，Android release APK 会按现有 Gradle 配置回退到 debug 签名；正式分发前应配置仓库签名 secrets。AutoClean、竖向信息流和新增主题仅作为后续候选，不属于本轮实现。
+当前 Android/iOS 应用标识为 `com.example.piliwave`。GitHub Actions 未配置签名密钥时，Android release APK 会按现有 Gradle 配置回退到 debug 签名；正式分发前应配置仓库签名 secrets。AutoClean、竖向信息流和新增主题仅作为后续候选，不属于本轮实现。
 
 在此致敬原作者和上游作者的无私奉献。如有侵权请联系删除。
 
@@ -47,7 +47,7 @@
 Fork特性：
 
 **基础适配与界面**
-- [x] 应用名称由PiliPlus更改为PiliNara，做了各平台相应替换以实现共存
+- [x] 应用名称更改为 PiliWave，完成各平台相应替换以实现共存
 - [x] 修复Flutter在澎湃小窗下无法正常显示的问题，参考Flutter官方issue [#161086](https://github.com/flutter/flutter/issues/161086)，该问题似乎在HyperOS3上被修复
    修复方案参考了[venera/pull/467](https://github.com/venera-app/venera/pull/467)
 - [x] 支持自定义「我的」页面卡片顺序和显示数量
@@ -142,7 +142,7 @@ Fork特性：
 - [x] Windows
 - [x] Linux
 
-[![Packaging status](https://repology.org/badge/vertical-allrepos/pilinara.svg)](https://repology.org/project/pilinara/versions)
+[![Packaging status](https://repology.org/badge/vertical-allrepos/piliwave.svg)](https://repology.org/project/piliwave/versions)
 
 ## refactor
 
@@ -321,7 +321,7 @@ Fork特性：
 
 ## 下载
 
-可以从 [Releases](https://github.com/Starfallan/PiliNara/releases) 下载，或克隆仓库拉取代码后在本地编译。
+可以从 [Releases](https://github.com/whtskyaiworks/PiliWave/releases) 下载，或克隆仓库拉取代码后在本地编译。
 
 ### Arch Linux
 
@@ -333,21 +333,21 @@ Fork特性：
 若已配置，可直接安装：
 
 ```bash
-sudo pacman -S pilinara
+sudo pacman -S piliwave
 ```
 
 #### AUR 安装
 
-- `pilinara`（源码构建）
-- `pilinara-bin`（ Release 预编译二进制）
+- `piliwave`（源码构建）
+- `piliwave-bin`（ Release 预编译二进制）
 
 ```bash
 # 使用 paru 安装
-paru -S pilinara-bin
+paru -S piliwave-bin
 ```
 ```bash
 # 使用 yay 安装
-yay -S pilinara-bin
+yay -S piliwave-bin
 ```
 
 ### 第三方社区衍生版本
@@ -363,7 +363,7 @@ yay -S pilinara-bin
 
 ## 声明
 
-此项目（PiliNara）是个人为了兴趣而开发，仅用于学习和测试，请于下载后24小时内删除。
+此项目（PiliWave）是个人为了兴趣而开发，仅用于学习和测试，请于下载后24小时内删除。
 所用API皆从官方网站收集，不提供任何破解内容。
 在此致敬原作者：[guozhigq/pilipala](https://github.com/guozhigq/pilipala)
 在此致敬上游作者：[orz12/PiliPalaX](https://github.com/orz12/PiliPalaX)
@@ -388,12 +388,12 @@ yay -S pilinara-bin
 <br/>
 
 
-## Star History
-
-<a href="https://www.star-history.com/?repos=starfallan%2Fpilinara&type=date&legend=bottom-right">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=starfallan/pilinara&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=starfallan/pilinara&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=starfallan/pilinara&type=date&legend=top-left" />
- </picture>
+## Star History
+
+<a href="https://www.star-history.com/?repos=whtskyaiworks%2FPiliWave&type=date&legend=bottom-right">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=whtskyaiworks/PiliWave&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=whtskyaiworks/PiliWave&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=whtskyaiworks/PiliWave&type=date&legend=top-left" />
+ </picture>
 </a>

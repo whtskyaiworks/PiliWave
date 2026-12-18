@@ -298,9 +298,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final (light, dark) = getAllTheme();
     return GetMaterialApp(
-      title: Platform.isAndroid
-          ? Constants.androidAppName
-          : Constants.appName,
+      title: Constants.appName,
       theme: light,
       darkTheme: dark,
       themeMode: ThemeUtils.themeMode = Pref.themeMode,
@@ -381,10 +379,7 @@ class MyApp extends StatelessWidget {
         child: child!,
       );
     }
-    return BackDetector(
-      onBack: onAppBack,
-      child: child,
-    );
+    return BackDetector(onBack: onAppBack, child: child);
   }
 
   /// from [DynamicColorBuilderState.initPlatformState]

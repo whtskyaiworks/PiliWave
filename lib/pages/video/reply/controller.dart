@@ -23,9 +23,7 @@ class VideoReplyController extends ReplyController<MainListReply>
         MainReplyLocateMixin,
         BaseReplyFoldMixin<MainListReply>,
         ReplyFoldMixin {
-  VideoReplyController({
-    required this.heroTag,
-  });
+  VideoReplyController({required this.heroTag});
   late final isPugv = videoCtr.videoType == .pugv;
 
   @override
@@ -98,7 +96,7 @@ class VideoReplyController extends ReplyController<MainListReply>
   void onClose() {
     if (kDebugMode) {
       print(
-        '[PiliNara] VideoReplyController onClose called, isEnteringPip: $isEnteringPip',
+        '[PiliWave] VideoReplyController onClose called, isEnteringPip: $isEnteringPip',
       );
     }
     if (isEnteringPip) {

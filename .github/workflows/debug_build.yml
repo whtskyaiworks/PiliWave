@@ -104,13 +104,13 @@ jobs:
       - name: Prepare Upload
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path "PiliNara-Windows-Debug"
-          Copy-Item -Recurse -Force "build/windows/x64/runner/Debug/*" "PiliNara-Windows-Debug/"
-          Compress-Archive -Path "PiliNara-Windows-Debug" -DestinationPath "PiliNara_windows_${{ env.version }}_x64_debug.zip" -Force
+          New-Item -ItemType Directory -Force -Path "PiliWave-Windows-Debug"
+          Copy-Item -Recurse -Force "build/windows/x64/runner/Debug/*" "PiliWave-Windows-Debug/"
+          Compress-Archive -Path "PiliWave-Windows-Debug" -DestinationPath "PiliWave_windows_${{ env.version }}_x64_debug.zip" -Force
 
       - name: Upload Windows debug package
         uses: actions/upload-artifact@v7
         with:
           archive: false
           name: Windows-x64-debug
-          path: PiliNara_windows_*_x64_debug.zip
+          path: PiliWave_windows_*_x64_debug.zip

@@ -24,9 +24,7 @@ import 'package:re_highlight/re_highlight.dart';
 import 'package:re_highlight/styles/base16/github.dart';
 import 'package:re_highlight/styles/github-dark.dart';
 
-void exportToClipBoard({
-  required ValueGetter<String> onExport,
-}) {
+void exportToClipBoard({required ValueGetter<String> onExport}) {
   Utils.copyText(onExport());
 }
 
@@ -37,7 +35,7 @@ void exportToLocalFile({
   final res = utf8.encode(onExport());
   StorageUtils.saveBytes2File(
     name:
-        'pilinara_${localFileName()}_'
+        'piliwave_${localFileName()}_'
         '${DateFormatUtils.only0_9.format(DateTime.now())}.json',
     bytes: res,
   );
@@ -65,10 +63,7 @@ Future<void> importFromClipBoard<T>(
     bool? executeImport;
     if (showConfirmDialog) {
       final highlight = Highlight()..registerLanguage('json', langJson);
-      final result = highlight.highlight(
-        code: formatText,
-        language: 'json',
-      );
+      final result = highlight.highlight(code: formatText, language: 'json');
       late TextSpanRenderer renderer;
       bool? isDarkMode;
       executeImport = await showDialog<bool>(
@@ -86,9 +81,7 @@ Future<void> importFromClipBoard<T>(
           }
           return AlertDialog(
             title: Text('是否导入如下$title？'),
-            content: SingleChildScrollView(
-              child: Text.rich(renderer.span!),
-            ),
+            content: SingleChildScrollView(child: Text.rich(renderer.span!)),
             actions: [
               TextButton(
                 onPressed: Get.back,
@@ -182,9 +175,7 @@ void importFromInput<T>(
           onPressed: Get.back,
           child: Text(
             '取消',
-            style: TextStyle(
-              color: ColorScheme.of(context).outline,
-            ),
+            style: TextStyle(color: ColorScheme.of(context).outline),
           ),
         ),
         TextButton(
@@ -211,13 +202,10 @@ void importFromInput<T>(
 
 Future<void> _exportAllDataToArchive() async {
   final name =
-      'pilinara_data_'
+      'piliwave_data_'
       '${DateFormatUtils.only0_9.format(DateTime.now())}.zip';
   if (PlatformUtils.isDesktop) {
-    final path = await FilePicker.saveFile(
-      fileName: name,
-      bytes: Uint8List(0),
-    );
+    final path = await FilePicker.saveFile(fileName: name, bytes: Uint8List(0));
     if (path == null) {
       SmartDialog.showToast("取消保存");
       return;

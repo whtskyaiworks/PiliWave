@@ -30,12 +30,7 @@ import 'package:webview_platform_interface/webview_platform_interface.dart'
 final _prefixRegex = RegExp(r'^(?!(https?://))\S+://', caseSensitive: false);
 
 class WebviewPage extends StatefulWidget {
-  const WebviewPage({
-    super.key,
-    this.url,
-    this.oid,
-    this.title,
-  });
+  const WebviewPage({super.key, this.url, this.oid, this.title});
 
   // note
   final int? oid;
@@ -104,19 +99,14 @@ class _WebviewPageState extends State<WebviewPage> with RouteAware {
           ...WebviewMenuItem.values
               .take(WebviewMenuItem.values.length - 1)
               .map(
-                (item) => PopupMenuItem(
-                  value: item,
-                  child: Text(item.title),
-                ),
+                (item) => PopupMenuItem(value: item, child: Text(item.title)),
               ),
           const PopupMenuDivider(),
           PopupMenuItem(
             value: WebviewMenuItem.goBack,
             child: Text(
               WebviewMenuItem.goBack.title,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.error,
-              ),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
         ],
@@ -563,7 +553,7 @@ class _LinuxContextMenuButton extends StatefulWidget {
 
 class _LinuxContextMenuButtonState extends State<_LinuxContextMenuButton> {
   static const _channel = MethodChannel(
-    'com.example.pilinara/linux_context_menu',
+    'com.example.piliwave/linux_context_menu',
   );
   static int _nextRequestId = 0;
   int? _requestId;
@@ -621,9 +611,7 @@ class _LinuxContextMenuButtonState extends State<_LinuxContextMenuButton> {
     if (_requestId case final requestId?) {
       unawaited(
         _channel
-            .invokeMethod<void>('dismiss', {
-              'requestId': requestId,
-            })
+            .invokeMethod<void>('dismiss', {'requestId': requestId})
             .catchError((Object error) {
               debugPrint('LinuxContextMenu dismiss failed: $error');
             }),

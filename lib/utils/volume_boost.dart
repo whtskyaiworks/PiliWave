@@ -26,18 +26,20 @@ class _VolumeBoostState {
   _VolumeBoostState(this.player) {
     // 原生流随 Player 销毁关闭；只在播放重新初始化时恢复最新增益。
     player.playbackRestart.listen((_) {
-      unawaited(_enqueue(() async {
-        _nativeOnly = false;
-        // 滤镜图重建后会恢复为 --af 列表里最初写入的 level_in。
-        _appliedGain = _attached ? _attachedGain : null;
-        await _apply(_targetVolume);
-      }).catchError((Object error, StackTrace stack) {
-        debugPrint('VolumeBoost: $error\n$stack');
-      }));
+      unawaited(
+        _enqueue(() async {
+          _nativeOnly = false;
+          // 滤镜图重建后会恢复为 --af 列表里最初写入的 level_in。
+          _appliedGain = _attached ? _attachedGain : null;
+          await _apply(_targetVolume);
+        }).catchError((Object error, StackTrace stack) {
+          debugPrint('VolumeBoost: $error\n$stack');
+        }),
+      );
     });
   }
 
-  static const _label = 'pilinara_volume_boost';
+  static const _label = 'piliwave_volume_boost';
   static const _filterTarget = 'alimiter';
 
   final Player player;
@@ -93,7 +95,11 @@ class _VolumeBoostState {
     // 显式指定 target='alimiter'，避免默认 target='all' 时被图中
     // abuffer/abuffersink/aresample 等滤镜覆写返回 ENOSYS。
     final result = await player.commandWithResult([
-      'af-command', _label, 'level_in', gain, _filterTarget,
+      'af-command',
+      _label,
+      'level_in',
+      gain,
+      _filterTarget,
     ]);
     if (result >= 0) {
       _appliedGain = gain;
@@ -124,7 +130,9 @@ class _VolumeBoostState {
     await _removeFilter();
     _nativeOnly = true;
     await player.setVolume(volume * 100);
-    debugPrint('VolumeBoost: command failed, using native volume until playback restart');
+    debugPrint(
+      'VolumeBoost: command failed, using native volume until playback restart',
+    );
   }
 
   Future<void> _removeFilter() async {

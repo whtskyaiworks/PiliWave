@@ -33,9 +33,9 @@ import 'package:path/path.dart' as path;
 Future<VideoPlayerServiceHandler> initAudioService() {
   if (Platform.isLinux) {
     AudioServiceMpris.init(
-      dBusName: 'com.example.pilinara.audio',
+      dBusName: 'com.example.piliwave.audio',
       identity: Constants.appName,
-      desktopEntry: 'com.example.pilinara',
+      desktopEntry: 'com.example.piliwave',
       canGoNext: true,
       canGoPrevious: true,
       canPlay: true,
@@ -46,7 +46,7 @@ Future<VideoPlayerServiceHandler> initAudioService() {
   return AudioService.init(
     builder: VideoPlayerServiceHandler.new,
     config: const AudioServiceConfig(
-      androidNotificationChannelId: 'com.example.pilinara.audio',
+      androidNotificationChannelId: 'com.example.piliwave.audio',
       androidNotificationChannelName: 'Audio Service ${Constants.appName}',
       androidNotificationOngoing: true,
       androidStopForegroundOnPause: true,
@@ -235,7 +235,6 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     }
     return null;
   }
-
 
   @override
   Future<void> seek(Duration position) {

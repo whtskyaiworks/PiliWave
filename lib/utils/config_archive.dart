@@ -38,6 +38,7 @@ abstract final class ConfigArchive {
   static const String blacklistFileName = 'blacklist.json';
   static const String replyFileName = 'reply.json';
   static const String searchFileName = 'search.json';
+
   /// 归档内的字体文件名：沿用导入池里的原始文件名
   static const String fontFileName = 'customFont';
 
@@ -157,7 +158,7 @@ abstract final class ConfigArchive {
         final tmpFile = File(
           path.join(
             Directory.systemTemp.path,
-            'pilinara_font_import${path.extension(fontEntry.name)}',
+            'piliwave_font_import${path.extension(fontEntry.name)}',
           ),
         );
         await tmpFile.writeAsBytes(fontEntry.content);
@@ -190,7 +191,7 @@ abstract final class ConfigArchive {
     }
 
     final sourceApp = meta['appName'];
-    if (sourceApp != Constants.appName) {
+    if (sourceApp != Constants.appName && sourceApp != 'PiliNara') {
       warnings.writeln('此数据包来自「$sourceApp」，与当前应用不同，可能不完全兼容');
     }
 

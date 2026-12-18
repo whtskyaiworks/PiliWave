@@ -55,14 +55,14 @@ jobs:
       # 产物重命名为含有 NewLibmpv 后缀
       - name: Prepare Upload
         run: |
-          mkdir -p Release/PiliNara-Win
-          mkdir -p PiliNara-Win-Setup
-          mv build/windows/x64/runner/Release/* Release/PiliNara-Win/
-          mv dist/**/*.exe PiliNara-Win-Setup/PiliNara_windows_${{env.version}}_x64_NewLibmpv_setup.exe
+          mkdir -p Release/PiliWave-Win
+          mkdir -p PiliWave-Win-Setup
+          mv build/windows/x64/runner/Release/* Release/PiliWave-Win/
+          mv dist/**/*.exe PiliWave-Win-Setup/PiliWave_windows_${{env.version}}_x64_NewLibmpv_setup.exe
 
       - name: Compress
         run: |
-          Compress-Archive -Path "Release/PiliNara-Win" -DestinationPath "PiliNara_windows_${{env.version}}_x64_NewLibmpv_portable.zip"
+          Compress-Archive -Path "Release/PiliWave-Win" -DestinationPath "PiliWave_windows_${{env.version}}_x64_NewLibmpv_portable.zip"
         shell: pwsh
 
       - name: Upload windows file release
@@ -70,11 +70,11 @@ jobs:
         with:
           archive: false
           name: Windows-file-x64-NewLibmpv-release
-          path: PiliNara_windows_*_NewLibmpv_portable.zip
+          path: PiliWave_windows_*_NewLibmpv_portable.zip
 
       - name: Upload windows setup release
         uses: actions/upload-artifact@v7
         with:
           archive: false
           name: Windows-setup-x64-NewLibmpv-release
-          path: PiliNara-Win-Setup/PiliNara_windows_*_NewLibmpv_setup.exe
+          path: PiliWave-Win-Setup/PiliWave_windows_*_NewLibmpv_setup.exe
