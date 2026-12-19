@@ -141,9 +141,12 @@ jobs:
       contents: read
 
   macos:
+    needs: [ios]
     if: >-
-      ${{ (github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v')) ||
-          (github.event_name == 'workflow_dispatch' && inputs.build_macos) }}
+      ${{ always() &&
+          (needs.ios.result == 'success' || needs.ios.result == 'skipped') &&
+          ((github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v')) ||
+           (github.event_name == 'workflow_dispatch' && inputs.build_macos)) }}
     uses: ./.github/workflows/mac.yml
     permissions:
       contents: read
