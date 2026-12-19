@@ -63,7 +63,6 @@ jobs:
           java-version: "17"
           cache: gradle
       - uses: subosito/flutter-action@v2
-        id: flutter
         with:
           channel: stable
           flutter-version-file: pubspec.yaml
@@ -72,7 +71,7 @@ jobs:
         id: ndk
         shell: bash
         run: |
-          ndk_ver=$(grep -E 'val ndkVersion(: String)?\s*=' "${{ steps.flutter.outputs.flutter-path }}/packages/flutter_tools/gradle/src/main/kotlin/FlutterExtension.kt" | sed -E 's/.*"([^"]+)".*/\1/' | head -n1)
+          ndk_ver=$(grep -E 'val ndkVersion(: String)?\s*=' "$FLUTTER_ROOT/packages/flutter_tools/gradle/src/main/kotlin/FlutterExtension.kt" | sed -E 's/.*"([^"]+)".*/\1/' | head -n1)
           if [[ -z "$ndk_ver" ]]; then
             echo "Could not detect Flutter default ndkVersion" >&2
             exit 1
