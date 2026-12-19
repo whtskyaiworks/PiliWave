@@ -63,15 +63,26 @@ jobs:
           java-version: "17"
           cache: gradle
       - uses: subosito/flutter-action@v2
+        id: flutter
         with:
           channel: stable
           flutter-version-file: pubspec.yaml
           cache: true
-      - name: Cache Android NDK 28.2.13676358
+      - name: Resolve Android NDK version
+        id: ndk
+        shell: bash
+        run: |
+          ndk_ver=$(grep -E 'val ndkVersion(: String)?\s*=' "${{ steps.flutter.outputs.flutter-path }}/packages/flutter_tools/gradle/src/main/kotlin/FlutterExtension.kt" | sed -E 's/.*"([^"]+)".*/\1/' | head -n1)
+          if [[ -z "$ndk_ver" ]]; then
+            echo "Could not detect Flutter default ndkVersion" >&2
+            exit 1
+          fi
+          echo "version=$ndk_ver" >> "$GITHUB_OUTPUT"
+      - name: Cache Android NDK
         uses: actions/cache@v4
         with:
-          path: ${{ env.ANDROID_SDK_ROOT }}/ndk/28.2.13676358
-          key: android-ndk-28.2.13676358-${{ runner.os }}
+          path: ${{ env.ANDROID_SDK_ROOT }}/ndk/${{ steps.ndk.outputs.version }}
+          key: android-ndk-${{ steps.ndk.outputs.version }}-${{ runner.os }}
       - name: Configure optional release signing
         if: ${{ env.SIGN_KEYSTORE_BASE64 != '' }}
         shell: bash
